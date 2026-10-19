@@ -1,0 +1,21 @@
+{
+  "name": "whatships-rebuild",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Super Productivity's short syntax, rebuilt from its compiled release without the source.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/examples.test.mjs",
+    "differential": "node test/differential.mjs --cases 20000",
+    "durations": "node test/durations-differential.mjs",
+    "upstream": "node test/upstream/run.mjs",
+    "mutants": "node test/mutants.mjs"
+  },
+  "dependencies": {
+    "chrono-node": "2.9.1"
+  },
+  "devDependencies": {
+    "jasmine": "^5.13.0"
+  }
+}

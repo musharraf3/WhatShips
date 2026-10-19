@@ -1,0 +1,90 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scanner tests
+        run: python -m unittest discover -s tests -v
+      - name: Scan this repository as it is committed
+        run: |
+          git archive --format=zip -o /tmp/repo.zip HEAD
+          python whatships.py scan /tmp/repo.zip --fail-on high
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the leaky and the fixed front end
+        working-directory: demo
+        run: npm ci && node build.mjs
+      - name: The leaky build must fail
+        run: |
+          set +e
+          python whatships.py scan demo/dist/before --markdown before.md
+          code=$?
+          set -e
+          test "$code" -eq 1 || { echo "expected exit 1, got $code"; exit 1; }
+      - name: The fixed build must pass, even at --fail-on low
+        run: python whatships.py scan demo/dist/after --fail-on low --markdown after.md
+      - name: Report
+        if: always()
+        run: cat before.md after.md >> "$GITHUB_STEP_SUMMARY" || true
+
+  rebuild:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tz: [UTC, America/New_York, Asia/Kolkata]
+    env:
+      TZ: ${{ matrix.tz }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Cache the pinned release
+        uses: actions/cache@v4
+        with:
+          path: targets
+          key: super-productivity-v19.2.0-aa48aa092d3a
+      - name: Lay out the compiled original as an oracle
+        run: python scripts/setup_oracle.py
+      - name: Install
+        working-directory: rebuild
+        run: npm ci
+      - name: Examples
+        working-directory: rebuild
+        run: npm test
+      - name: Rebuild vs the compiled original
+        working-directory: rebuild
+        run: npm run differential && npm run durations
+      - name: The project's own test suite
+        working-directory: rebuild
+        run: npm run upstream
+      - name: Planted bugs are caught
+        if: matrix.tz == 'UTC'
+        working-directory: rebuild
+        run: npm run mutants

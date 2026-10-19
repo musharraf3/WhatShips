@@ -1,0 +1,11 @@
+# Downloaded releases, extracted builds and analysis output: all re-creatable.
+targets/
+work/
+# Project-local Node.js and REA install.
+.tools/
+node_modules/
+demo/dist/
+demo/.env*
+rebuild/test/upstream/.upstream/
+__pycache__/
+*.pyc
