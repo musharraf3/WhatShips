@@ -2,6 +2,11 @@
 
 **Everything in your release is readable. Here is the proof, and a check.**
 
+<p>
+<img src="docs/images/1-rebuilt-from-the-installer.png" alt="A feature of an open-source app rebuilt from its installer in 22 minutes: 100,000 of 100,000 outputs identical, 238 of 238 project tests pass, 18 of 18 planted bugs caught" width="49%">
+<img src="docs/images/2-check-what-you-ship.png" alt="The same web shop built two ways: the leaky build fails with a payments key, source maps and a .env file; the fixed build passes" width="49%">
+</p>
+
 With AI agents and open reverse-engineering tools such as
 [REA](https://github.com/morluto/rea), a compiled app is no longer a black box.
 This repository has two parts:
