@@ -145,7 +145,7 @@ def members(target: Path) -> Iterator[Member]:
     if not target.exists():
         raise ArchiveError(f"{target} does not exist")
     if target.is_dir():
-        for file in sorted(p for p in target.rglob("*") if p.is_file()):
+        for file in sorted(p for p in target.rglob("*") if not p.is_symlink() and p.is_file()):
             rel = file.relative_to(target).as_posix()
             size = file.stat().st_size
             data = file.read_bytes() if size <= MAX_FILE_BYTES else None
