@@ -19,6 +19,7 @@ import zipfile
 from pathlib import Path
 
 from whatships import cli
+from whatships.archive import members
 from whatships.checks import classify_host
 from whatships.scan import Allowlist, scan
 
@@ -134,6 +135,22 @@ def make_deb(files: dict[str, bytes]) -> bytes:
 
 def summary(report):
     return sorted((f.check, f.severity, f.title, f.path.split("!/")[-1]) for f in report.findings)
+
+
+class DirectoryBoundaries(unittest.TestCase):
+    def test_directory_scan_skips_symbolic_links(self):
+        with tempfile.TemporaryDirectory() as location:
+            base = Path(location)
+            release = base / "release"
+            release.mkdir()
+            (release / "ordinary.txt").write_text("expected")
+            outside = base / "outside.txt"
+            outside.write_text("must not be read")
+            try:
+                (release / "linked.txt").symlink_to(outside)
+            except (NotImplementedError, OSError) as exc:
+                self.skipTest(f"test environment cannot create symlinks: {exc}")
+            self.assertEqual([m.path for m in members(release)], ["ordinary.txt"])
 
 
 class LeakyRelease(unittest.TestCase):
